@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillForge AI — Forge Your Career</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14171C; --surface:#1B1F27; --elevated:#232833; --elevated-2:#2A303C;
+    --border:#2E3440; --border-soft:#252B35;
+    --ember:#FF6B35; --ember-dim:#C24E22; --ember-glow:rgba(255,107,53,.25);
+    --steel:#4FA8FF; --steel-dim:#2E6FB0;
+    --xp:#3ECF8E;
+    --text:#ECEEF1; --text-2:#9AA3AF; --text-3:#626B79;
+    --radius:14px;
+    --shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  [data-theme="light"]{
+    --bg:#F3F1EC; --surface:#FFFFFF; --elevated:#FBFAF7; --elevated-2:#EFECE5;
+    --border:#E2DED4; --border-soft:#ECE9E2;
+    --text:#1B1D22; --text-2:#5B5F6B; --text-3:#8A8E99;
+    --shadow: 0 8px 24px rgba(30,25,15,.08);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s ease, color .25s ease;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  ::selection{background:var(--ember-glow); color:var(--text);}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--elevated-2); border-radius:8px;}
+
+  /* ---------- Shell ---------- */
+  .shell{display:grid; grid-template-columns:248px 1fr; min-height:100vh;}
+  .sidebar{
+    background:var(--surface); border-right:1px solid var(--border-soft);
+    padding:22px 16px; display:flex; flex-direction:column; gap:6px;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:6px 10px 22px 10px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:9px;
+    background:linear-gradient(145deg, var(--ember), var(--ember-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:16px; color:#12100E;
+    box-shadow:0 4px 14px var(--ember-glow);
+    flex-shrink:0;
+  }
+  .brand-name{font-family:'Space Grotesk'; font-weight:700; font-size:15.5px; letter-spacing:.2px;}
+  .brand-sub{font-size:10.5px; color:var(--text-3); font-family:'JetBrains Mono'; letter-spacing:.5px;}
+
+  .nav-group{margin-top:14px;}
+  .nav-label{font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:var(--text-3); padding:0 12px; margin-bottom:6px; font-weight:600;}
+  .nav-item{
+    display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:9px;
+    color:var(--text-2); font-size:13.5px; font-weight:500; cursor:pointer;
+    border:1px solid transparent; transition:all .15s ease; position:relative;
+  }
+  .nav-item svg{width:17px; height:17px; flex-shrink:0; opacity:.85;}
+  .nav-item:hover{background:var(--elevated); color:var(--text);}
+  .nav-item.active{background:var(--elevated); color:var(--text); border-color:var(--border);}
+  .nav-item.active::before{
+    content:''; position:absolute; left:-16px; top:8px; bottom:8px; width:3px;
+    background:var(--ember); border-radius:0 3px 3px 0;
+  }
+  .nav-badge{margin-left:auto; font-size:9.5px; font-family:'JetBrains Mono'; background:var(--ember-glow); color:var(--ember); padding:1px 6px; border-radius:20px;}
+
+  .sidebar-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--border-soft);}
+  .profile-chip{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px;}
+  .avatar{width:32px; height:32px; border-radius:9px; background:linear-gradient(145deg,var(--steel),var(--steel-dim)); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#0C1720;}
+  .profile-name{font-size:12.5px; font-weight:600;}
+  .profile-role{font-size:10.5px; color:var(--text-3);}
+
+  /* ---------- Main ---------- */
+  .main{padding:22px 30px 60px 30px; max-width:1360px;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px;}
+  .page-title{font-size:22px; font-weight:700;}
+  .page-sub{font-size:12.5px; color:var(--text-3); margin-top:2px;}
+  .top-actions{display:flex; align-items:center; gap:10px;}
+  .streak-pill{
+    display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border-soft);
+    padding:7px 13px; border-radius:20px; font-size:12.5px; font-weight:600;
+  }
+  .theme-toggle{
+    width:36px; height:36px; border-radius:10px; background:var(--surface); border:1px solid var(--border-soft);
+    display:flex; align-items:center; justify-content:center; color:var(--text-2);
+  }
+  .theme-toggle:hover{color:var(--ember); border-color:var(--ember);}
+
+  .view{display:none; animation:fadeIn .35s ease;}
+  .view.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .grid{display:grid; gap:16px;}
+  .g-4{grid-template-columns:repeat(4,1fr);}
+  .g-3{grid-template-columns:repeat(3,1fr);}
+  .g-12-8-4{grid-template-columns:2fr 1fr;}
+  @media(max-width:1100px){.g-4{grid-template-columns:repeat(2,1fr);} .g-3{grid-template-columns:1fr;} .g-12-8-4{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:18px; position:relative; overflow:hidden;
+  }
+  .card-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .card-title{font-size:13px; font-weight:600; color:var(--text-2); display:flex; align-items:center; gap:7px;}
+  .card-title svg{width:15px; height:15px; color:var(--ember);}
+
+  /* stat cards */
+  .stat-card .num{font-family:'Space Grotesk'; font-size:28px; font-weight:700; margin-top:2px;}
+  .stat-card .delta{font-size:11.5px; color:var(--xp); margin-top:4px; font-weight:600;}
+  .stat-card .icon-badge{
+    position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center; background:var(--elevated);
+  }
+  .stat-card .icon-badge svg{width:17px; height:17px;}
+
+  /* progress bar */
+  .bar-track{height:8px; background:var(--elevated-2); border-radius:20px; overflow:hidden; margin-top:8px;}
+  .bar-fill{height:100%; border-radius:20px; background:linear-gradient(90deg,var(--ember),var(--ember-dim)); transition:width 1s ease;}
+  .bar-fill.steel{background:linear-gradient(90deg,var(--steel),var(--steel-dim));}
+  .bar-fill.xp{background:linear-gradient(90deg,var(--xp),#2AA46E);}
+
+  /* heatmap */
+  .heatmap{display:grid; grid-template-columns:repeat(26,1fr); gap:3px; margin-top:6px;}
+  .heat-cell{width:100%; aspect-ratio:1; border-radius:3px; background:var(--elevated-2);}
+
+  /* weekly bar chart */
+  .week-chart{display:flex; align-items:flex-end; gap:8px; height:120px; margin-top:10px;}
+  .week-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+  .week-bar{width:100%; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg,var(--steel),var(--steel-dim)); min-height:4px; transition:height .8s cubic-bezier(.2,.8,.2,1);}
+  .week-lbl{font-size:10px; color:var(--text-3); font-family:'JetBrains Mono';}
+
+  /* task list */
+  .task{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border-soft); font-size:13px;}
+  .task:last-child{border:none;}
+  .task-dot{width:7px; height:7px; border-radius:50%; flex-shrink:0;}
+  .task-time{margin-left:auto; font-size:11px; color:var(--text-3); font-family:'JetBrains Mono';}
+
+  /* AI mentor */
+  .mentor-card{display:flex; flex-direction:column; height:100%; min-height:340px;}
+  .mentor-msgs{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:4px 2px 10px 2px; max-height:280px;}
+  .msg{max-width:88%; padding:9px 12px; border-radius:12px; font-size:12.8px; line-height:1.5;}
+  .msg.ai{background:var(--elevated); align-self:flex-start; border-bottom-left-radius:3px;}
+  .msg.user{background:var(--ember-glow); color:var(--text); align-self:flex-end; border-bottom-right-radius:3px;}
+  .msg.ai b{color:var(--ember);}
+  .mentor-input-row{display:flex; gap:8px; margin-top:10px;}
+  .mentor-input{flex:1; background:var(--elevated); border:1px solid var(--border); border-radius:10px; padding:9px 12px; color:var(--text); font-size:12.8px; font-family:inherit;}
+  .mentor-input:focus{outline:none; border-color:var(--ember);}
+  .send-btn{background:var(--ember); border:none; color:#181410; width:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;}
+  .send-btn svg{width:16px; height:16px;}
+  .send-btn:disabled{opacity:.5;}
+  .typing{display:flex; gap:4px; padding:4px 0;}
+  .typing span{width:5px; height:5px; border-radius:50%; background:var(--text-3); animation:blink 1.2s infinite ease-in-out;}
+  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.3;} 40%{opacity:1;}}
+
+  /* buttons */
+  .btn{padding:9px 16px; border-radius:10px; border:1px solid var(--border); background:var(--elevated); color:var(--text); font-size:12.5px; font-weight:600;}
+  .btn:hover{border-color:var(--ember);}
+  .btn.primary{background:var(--ember); border-color:var(--ember); color:#181410;}
+  .btn.primary:hover{background:var(--ember-dim);}
+  .btn.ghost{background:transparent;}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+
+  /* ---- Roadmap / forge map ---- */
+  .track-picker{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+  .track-chip{padding:8px 15px; border-radius:20px; border:1px solid var(--border); font-size:12.5px; font-weight:600; color:var(--text-2); background:var(--surface);}
+  .track-chip.active{background:var(--ember-glow); border-color:var(--ember); color:var(--ember);}
+  .forge-gen-row{display:flex; gap:10px; margin-bottom:18px;}
+  .forge-input{flex:1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:11px 14px; color:var(--text); font-size:13px; font-family:inherit;}
+  .forge-input:focus{outline:none; border-color:var(--ember);}
+
+  .forge-map{position:relative; min-height:420px; background:
+      radial-gradient(circle at 1px 1px, var(--border-soft) 1px, transparent 0) 0 0/22px 22px;
+      border:1px solid var(--border-soft); border-radius:var(--radius); padding:30px; overflow:auto;}
+  .forge-node{
+    background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:12px 14px;
+    width:190px; position:relative; z-index:2; box-shadow:var(--shadow); transition:transform .15s ease, border-color .15s ease;
+  }
+  .forge-node:hover{transform:translateY(-2px); border-color:var(--ember);}
+  .forge-node.locked{opacity:.45;}
+  .forge-node.done{border-color:var(--xp);}
+  .forge-node .n-idx{font-family:'JetBrains Mono'; font-size:10px; color:var(--text-3);}
+  .forge-node .n-title{font-size:13px; font-weight:700; margin-top:3px;}
+  .forge-node .n-desc{font-size:11px; color:var(--text-2); margin-top:5px; line-height:1.4;}
+  .forge-node .n-status{position:absolute; top:10px; right:10px; width:9px; height:9px; border-radius:50%; background:var(--border);}
+  .forge-node.done .n-status{background:var(--xp);}
+  .forge-node.active .n-status{background:var(--ember); box-shadow:0 0 0 4px var(--ember-glow);}
+  .forge-row{display:flex; gap:36px; margin-bottom:36px; flex-wrap:wrap;}
+  .forge-connector{position:absolute; height:2px; background:var(--border); z-index:1;}
+
+  /* Coding tracker */
+  .plat-card{display:flex; align-items:center; gap:14px;}
+  .plat-icon{width:44px; height:44px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:14px; flex-shrink:0;}
+  .plat-name{font-size:13px; font-weight:700;}
+  .plat-stat{font-size:11px; color:var(--text-3);}
+  .diff-row{display:flex; gap:6px; margin-top:8px;}
+  .diff-chip{font-size:9.5px; font-family:'JetBrains Mono'; padding:2px 7px; border-radius:20px;}
+
+  /* Resume */
+  .resume-form{display:flex; flex-direction:column; gap:12px;}
+  .field label{font-size:11.5px; font-weight:600; color:var(--text-2); display:block; margin-bottom:5px;}
+  .field input, .field textarea{width:100%; background:var(--elevated); border:1px solid var(--border); border-radius:9px; padding:9px 12px; color:var(--text); font-size:12.5px; font-family:inherit;}
+  .field textarea{resize:vertical; min-height:70px;}
+  .resume-preview{background:#fff; color:#1a1a1a; border-radius:10px; padding:26px; font-family:'Inter'; min-height:500px; box-shadow:var(--shadow);}
+  .rp-name{font-family:'Space Grotesk'; font-size:22px; font-weight:700;}
+  .rp-role{font-size:12.5px; color:#555; margin-top:2px;}
+  .rp-sec-title{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#FF6B35; margin:18px 0 6px 0; border-bottom:1.5px solid #eee; padding-bottom:4px;}
+  .rp-body{font-size:12px; color:#333; line-height:1.6;}
+  .score-ring{width:70px; height:70px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:16px;
+    background:conic-gradient(var(--xp) calc(var(--score,78)*1%), var(--elevated-2) 0); position:relative;}
+  .score-ring::before{content:''; position:absolute; inset:6px; border-radius:50%; background:var(--surface);}
+  .score-ring span{position:relative; z-index:1;}
+
+  /* Achievements */
+  .badge-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:14px;}
+  .badge{background:var(--surface); border:1px solid var(--border-soft); border-radius:12px; padding:16px 10px; text-align:center;}
+  .badge.locked{opacity:.35;}
+  .badge-icon{width:44px; height:44px; margin:0 auto 8px auto; border-radius:12px; display:flex; align-items:center; justify-content:center; background:var(--elevated); font-size:20px;}
+  .badge-name{font-size:11px; font-weight:700;}
+  .badge-desc{font-size:9.5px; color:var(--text-3); margin-top:2px;}
+
+  .leader-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-soft); font-size:13px;}
+  .leader-row:last-child{border:none;}
+  .rank{width:22px; text-align:center; font-family:'JetBrains Mono'; color:var(--text-3); font-weight:600;}
+  .rank.top{color:var(--ember);}
+  .leader-name{font-weight:600; flex:1;}
+  .leader-xp{font-family:'JetBrains Mono'; font-size:12px; color:var(--xp);}
+
+  .footnote{font-size:11px; color:var(--text-3); margin-top:22px; line-height:1.6; border-top:1px solid var(--border-soft); padding-top:14px;}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">SF</div>
+      <div>
+        <div class="brand-name">SkillForge AI</div>
+        <div class="brand-sub">v1.0 · forge-24</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Learn</div>
+      <div class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" data-view="roadmap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="12" r="3"/><path d="M6 9v6M9 6h4a3 3 0 013 3v0M9 18h4a3 3 0 003-3v0"/></svg>
+        Forge Map
+      </div>
+      <div class="nav-item" data-view="coding">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4L2 12l6 8M16 4l6 8-6 8"/></svg>
+        Coding Practice
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Career</div>
+      <div class="nav-item" data-view="resume">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 12h6M9 16h6M9 8h2"/></svg>
+        Resume Builder
+        <span class="nav-badge">78</span>
+      </div>
+      <div class="nav-item" data-view="community">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><circle cx="18" cy="7" r="2.5"/><path d="M16 12c3 0 6 2 6 5"/></svg>
+        Community
+      </div>
+      <div class="nav-item" data-view="achievements">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>
+        Achievements
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="profile-chip">
+        <div class="avatar">M</div>
+        <div>
+          <div class="profile-name">Mahii</div>
+          <div class="profile-role">B.Tech CSE-AI · Lv 14</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle">Welcome back, Mahii</div>
+        <div class="page-sub" id="pageSub">Tuesday, 7 July — you're on a 12‑day streak. Keep the forge hot.</div>
+      </div>
+      <div class="top-actions">
+        <div class="streak-pill">🔥 <span class="mono">12</span> day streak</div>
+        <div class="streak-pill" style="color:var(--xp)">⚡ <span class="mono">4,280</span> XP</div>
+        <button class="theme-toggle" id="themeBtn" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view active" id="view-dashboard">
+      <div class="grid g-4" style="margin-bottom:16px;">
+        <div class="card stat-card">
+          <div class="card-title">Daily Goal</div>
+          <div class="num">3<span style="color:var(--text-3); font-size:16px;">/4</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:75%"></div></div>
+          <div class="delta">1 task left today</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-title">Learning Streak</div>
+          <div class="num">12<span style="color:var(--text-3); font-size:16px;"> days</span></div>
+          <div class="delta">↑ best streak this month</div>
+          <div class="icon-badge" style="color:var(--ember)">🔥</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-title">Total XP</div>
+          <div class="num">4,280</div>
+          <div class="bar-track"><div class="bar-fill xp" style="width:62%"></div></div>
+          <div class="delta">720 XP to Level 15</div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-title">Focus Time Today</div>
+          <div class="num">1h 45<span style="color:var(--text-3); font-size:16px;">m</span></div>
+          <div class="delta" style="color:var(--steel)">3 pomodoros completed</div>
+        </div>
+      </div>
+
+      <div class="grid g-12-8-4" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+              Weekly Learning Progress
+            </div>
+            <span class="mono" style="font-size:11px; color:var(--text-3)">13.5 hrs this week</span>
+          </div>
+          <div class="week-chart" id="weekChart"></div>
+        </div>
+
+        <div class="card mentor-card">
+          <div class="card-h">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5c0 2-1 3-2 4v2H9v-2c-1-1-2-2-2-4a5 5 0 015-5z"/><path d="M9 18h6M10 21h4"/></svg>
+              AI Mentor
+            </div>
+            <span class="mono" style="font-size:10px; color:var(--xp)">● offline-ready</span>
+          </div>
+          <div class="mentor-msgs" id="mentorMsgs">
+            <div class="msg ai">Hey Mahii 👋 I'm your AI Mentor — ask me to explain a concept, review an approach, or suggest what to learn next.</div>
+          </div>
+          <div class="mentor-input-row">
+            <input class="mentor-input" id="mentorInput" placeholder="Ask about DP, system design, resume gaps…" />
+            <button class="send-btn" id="mentorSend">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-3">
+        <div class="card">
+          <div class="card-h"><div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            Skills Heatmap
+          </div><span class="mono" style="font-size:10px; color:var(--text-3)">182 active days</span></div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Upcoming Tasks
+          </div></div>
+          <div class="task"><div class="task-dot" style="background:var(--ember)"></div>Finish React Query module <div class="task-time">Today</div></div>
+          <div class="task"><div class="task-dot" style="background:var(--steel)"></div>Mock interview — DSA round <div class="task-time">Tomorrow</div></div>
+          <div class="task"><div class="task-dot" style="background:var(--xp)"></div>Submit CampusOS milestone <div class="task-time">Wed</div></div>
+          <div class="task"><div class="task-dot" style="background:var(--text-3)"></div>Weekly coding challenge <div class="task-time">Fri</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
+            Community Challenge
+          </div></div>
+          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">7-Day DSA Sprint</div>
+          <div style="font-size:11.5px; color:var(--text-2); margin-bottom:10px;">1,204 learners joined · ends in 3 days</div>
+          <div class="bar-track"><div class="bar-fill steel" style="width:40%"></div></div>
+          <div style="font-size:11px; color:var(--text-3); margin-top:6px;">Day 3 of 7 complete</div>
+          <button class="btn primary" style="width:100%; margin-top:14px;">Continue Challenge</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROADMAP / FORGE MAP ================= -->
+    <section class="view" id="view-roadmap">
+      <div class="track-picker" id="trackPicker"></div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title" style="margin-bottom:10px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5c0 2-1 3-2 4v2H9v-2c-1-1-2-2-2-4a5 5 0 015-5z"/></svg>
+          AI Roadmap Generator
+        </div>
+        <div class="forge-gen-row">
+          <input class="forge-input" id="roadmapGoal" placeholder="e.g. I know basic Python, want to become job-ready in AI/ML in 4 months" />
+          <button class="btn primary" id="genRoadmapBtn">Forge my roadmap</button>
+        </div>
+        <div id="roadmapStatus" style="font-size:11.5px; color:var(--text-3);"></div>
+      </div>
+
+      <div class="forge-map" id="forgeMap"></div>
+    </section>
+
+    <!-- ================= CODING PRACTICE ================= -->
+    <section class="view" id="view-coding">
+      <div class="grid g-4" style="margin-bottom:16px;">
+        <div class="card plat-card">
+          <div class="plat-icon" style="background:#FFA11633; color:#FFA116;">LC</div>
+          <div><div class="plat-name">LeetCode</div><div class="plat-stat mono">312 solved</div>
+            <div class="diff-row">
+              <span class="diff-chip" style="background:#3ECF8E22; color:#3ECF8E;">Easy 148</span>
+              <span class="diff-chip" style="background:#FFA11622; color:#FFA116;">Med 132</span>
+              <span class="diff-chip" style="background:#FF6B3522; color:#FF6B35;">Hard 32</span>
+            </div>
+          </div>
+        </div>
+        <div class="card plat-card">
+          <div class="plat-icon" style="background:#4FA8FF33; color:#4FA8FF;">CF</div>
+          <div><div class="plat-name">Codeforces</div><div class="plat-stat mono">Rating 1487 · Pupil</div>
+            <div class="diff-row"><span class="diff-chip" style="background:#4FA8FF22; color:#4FA8FF;">86 solved</span></div>
+          </div>
+        </div>
+        <div class="card plat-card">
+          <div class="plat-icon" style="background:#3ECF8E33; color:#3ECF8E;">HR</div>
+          <div><div class="plat-name">HackerRank</div><div class="plat-stat mono">5★ Problem Solving</div>
+            <div class="diff-row"><span class="diff-chip" style="background:#3ECF8E22; color:#3ECF8E;">Gold badge ×4</span></div>
+          </div>
+        </div>
+        <div class="card plat-card">
+          <div class="plat-icon" style="background:#ECEEF133; color:var(--text);">GH</div>
+          <div><div class="plat-name">GitHub Activity</div><div class="plat-stat mono">1,842 contributions</div>
+            <div class="diff-row"><span class="diff-chip" style="background:#ECEEF122; color:var(--text);">38 repos</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-12-8-4">
+        <div class="card">
+          <div class="card-h"><div class="card-title">Solving Streak — Last 26 weeks</div></div>
+          <div class="heatmap" id="heatmap2"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-title">Next Recommended Problem</div></div>
+          <div style="font-size:13px; font-weight:700;">Longest Increasing Subsequence</div>
+          <div style="font-size:11.5px; color:var(--text-2); margin:6px 0 12px 0;">Dynamic Programming · Medium — picked based on your recent gaps in DP.</div>
+          <button class="btn primary" style="width:100%;">Solve Now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RESUME BUILDER ================= -->
+    <section class="view" id="view-resume">
+      <div class="grid g-12-8-4">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-title">Resume Details</div>
+            <div class="score-ring" style="--score:78"><span>78</span></div>
+          </div>
+          <div class="resume-form">
+            <div class="field"><label>Full name</label><input id="rName" value="Mahii Sharma"></div>
+            <div class="field"><label>Target role</label><input id="rRole" value="AI/ML Engineer Intern"></div>
+            <div class="field"><label>Summary</label><textarea id="rSummary">B.Tech CSE-AI student passionate about building full-stack AI products; shipped 5+ hackathon-grade projects including a campus SaaS platform and an AI-powered CCTV security system.</textarea></div>
+            <div class="field"><label>Key projects (one per line)</label><textarea id="rProjects">CampusOS AI — full-stack SaaS with AI notes, quiz generation & Campus Copilot
+VastraVerse — AI Fashion OS built for Myntra HackerRamp 2026
+AI CCTV Security System — YOLOv11 + FastAPI real-time threat detection</textarea></div>
+            <div class="field"><label>Skills (comma separated)</label><input id="rSkills" value="Python, React, FastAPI, PostgreSQL, YOLOv11, Docker, TypeScript"></div>
+            <button class="btn primary" id="updateResume">Update Preview</button>
+          </div>
+        </div>
+        <div class="resume-preview" id="resumePreview"></div>
+      </div>
+    </section>
+
+    <!-- ================= COMMUNITY ================= -->
+    <section class="view" id="view-community">
+      <div class="grid g-12-8-4">
+        <div class="card">
+          <div class="card-h"><div class="card-title">Weekly Leaderboard</div></div>
+          <div id="leaderboard"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-title">Active Study Groups</div></div>
+          <div class="task"><div class="task-dot" style="background:var(--ember)"></div>DSA Grinders 🔥 <div class="task-time">248 members</div></div>
+          <div class="task"><div class="task-dot" style="background:var(--steel)"></div>AI/ML Builders <div class="task-time">176 members</div></div>
+          <div class="task"><div class="task-dot" style="background:var(--xp)"></div>Hackathon Squad <div class="task-time">64 members</div></div>
+          <button class="btn" style="width:100%; margin-top:12px;">Browse all groups</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ACHIEVEMENTS ================= -->
+    <section class="view" id="view-achievements">
+      <div class="card">
+        <div class="card-h"><div class="card-title">Badges</div><span class="mono" style="font-size:11px; color:var(--text-3)">14 / 24 unlocked</span></div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+      <div class="footnote">
+        SkillForge AI — demo build. The AI Mentor and Roadmap Generator run on local, rule-based logic (keyword matching + templates) — no external API, no key, no cost. Every other module (coding stats, resume score, leaderboard) uses illustrative sample data wired into a fully interactive UI shell.
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---------------- Navigation ---------------- */
+const titles = {
+  dashboard:["Welcome back, Mahii","Tuesday, 7 July — you're on a 12‑day streak. Keep the forge hot."],
+  roadmap:["Forge Map","AI-generated skill trees, adapted to your progress."],
+  coding:["Coding Practice","Unified stats across every platform you grind on."],
+  resume:["Resume Builder","AI-scored, ATS-friendly, exportable."],
+  community:["Community","Leaderboards, study groups, and weekly challenges."],
+  achievements:["Achievements","XP, badges, and streaks — the forge rewards consistency."]
+};
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    const v = item.dataset.view;
+    document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[v][0];
+    document.getElementById('pageSub').textContent = titles[v][1];
+  });
+});
+
+/* ---------------- Theme ---------------- */
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const b = document.body;
+  b.dataset.theme = b.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+/* ---------------- Weekly chart ---------------- */
+const weekData = [{d:'Mon',h:1.2},{d:'Tue',h:2.4},{d:'Wed',h:1.8},{d:'Thu',h:3.1},{d:'Fri',h:2.0},{d:'Sat',h:1.9},{d:'Sun',h:1.1}];
+const maxH = Math.max(...weekData.map(x=>x.h));
+const weekChart = document.getElementById('weekChart');
+weekData.forEach(x=>{
+  const col = document.createElement('div'); col.className='week-col';
+  const bar = document.createElement('div'); bar.className='week-bar'; bar.style.height='0%';
+  const lbl = document.createElement('div'); lbl.className='week-lbl'; lbl.textContent=x.d;
+  col.appendChild(bar); col.appendChild(lbl); weekChart.appendChild(col);
+  requestAnimationFrame(()=> setTimeout(()=>{ bar.style.height = (x.h/maxH*100)+'%'; },80));
+});
+
+/* ---------------- Heatmaps ---------------- */
+function buildHeatmap(id, seedOffset){
+  const el = document.getElementById(id);
+  for(let i=0;i<26*7;i++){
+    const cell = document.createElement('div'); cell.className='heat-cell';
+    const r = Math.abs(Math.sin(i*12.9898+seedOffset)*43758.5453)%1;
+    let alpha = 0.06;
+    if(r>0.85) alpha=0.95; else if(r>0.7) alpha=0.65; else if(r>0.5) alpha=0.35;
+    if(r>0.5){ cell.style.background = `rgba(255,107,53,${alpha})`; }
+    el.appendChild(cell);
+  }
+}
+buildHeatmap('heatmap', 3.1);
+buildHeatmap('heatmap2', 9.7);
+
+/* ---------------- Leaderboard ---------------- */
+const leaders = [
+  ['Aarav K.', 8420],['Priya S.', 7960],['Mahii', 4280],['Devansh R.', 3910],['Neha T.', 3600]
+];
+const lb = document.getElementById('leaderboard');
+leaders.sort((a,b)=>b[1]-a[1]).forEach((l,i)=>{
+  const row = document.createElement('div'); row.className='leader-row';
+  row.innerHTML = `<div class="rank ${i<3?'top':''}">${i+1}</div><div class="leader-name">${l[0]}${l[0]==='Mahii'?' (you)':''}</div><div class="leader-xp">${l[1].toLocaleString()} XP</div>`;
+  lb.appendChild(row);
+});
+
+/* ---------------- Badges ---------------- */
+const badges = [
+  ['🔥','7-Day Streak',true],['⚡','1K XP Club',true],['🧩','50 Problems',true],['🚀','First Project',true],
+  ['🎯','Perfect Week',true],['🧠','Quiz Master',true],['🏗️','Roadmap Complete',false],['👑','Top 10 Weekly',false],
+  ['📄','Resume 90+',false],['🤝','Study Group Lead',false],['🌙','Night Owl',true],['☀️','Early Bird',true]
+];
+const bg = document.getElementById('badgeGrid');
+badges.forEach(b=>{
+  const d = document.createElement('div'); d.className='badge'+(b[2]?'':' locked');
+  d.innerHTML = `<div class="badge-icon">${b[0]}</div><div class="badge-name">${b[1]}</div><div class="badge-desc">${b[2]?'Unlocked':'Locked'}</div>`;
+  bg.appendChild(d);
+});
+
+/* ---------------- Resume preview ---------------- */
+function renderResume(){
+  const name = document.getElementById('rName').value;
+  const role = document.getElementById('rRole').value;
+  const summary = document.getElementById('rSummary').value;
+  const projects = document.getElementById('rProjects').value.split('\\n').filter(Boolean);
+  const skills = document.getElementById('rSkills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const rp = document.getElementById('resumePreview');
+  rp.innerHTML = `
+    <div class="rp-name">${name}</div>
+    <div class="rp-role">${role}</div>
+    <div class="rp-sec-title">Summary</div>
+    <div class="rp-body">${summary}</div>
+    <div class="rp-sec-title">Projects</div>
+    <div class="rp-body">${projects.map(p=>`• ${p}`).join('<br>')}</div>
+    <div class="rp-sec-title">Skills</div>
+    <div class="rp-body">${skills.join(' · ')}</div>
+  `;
+}
+renderResume();
+document.getElementById('updateResume').addEventListener('click', renderResume);
+
+/* ---------------- Local rule-based "AI" engine ----------------
+   No external API calls, no API key, no cost. Mirrors the logic in
+   backend/src/services/ai.service.js so the demo behaves the same way
+   the full-stack app does. */
+
+const MENTOR_TOPICS = [
+  { match:/dynamic programming|\bdp\b/, answer:"Dynamic programming is about breaking a problem into overlapping subproblems and caching results so you never recompute them. Start with memoized recursion (top-down), get it working, then convert to a tabulated (bottom-up) version once you see the pattern. Practice on Fibonacci, coin change, and LCS first." },
+  { match:/recursion/, answer:"Recursion works when a problem can be defined in terms of a smaller version of itself, plus a base case that stops the calls. Write the base case first, then trust that the recursive call solves the smaller problem — don't trace every call in your head. Draw the call tree for small inputs if stuck." },
+  { match:/system design/, answer:"For system design: clarify requirements first (scale, read/write ratio, latency), sketch a high-level architecture (client, API, database, cache), then dive into specific components like sharding or queues. Interviewers care about your reasoning and trade-offs more than a 'perfect' answer." },
+  { match:/resume/, answer:"Strong resume bullets follow: action verb + what you built + measurable impact. 'Built a REST API' is weak; 'Built a REST API serving 10K+ daily requests, cutting response time 40%' is strong. Lead every project bullet with a number if you can find one." },
+  { match:/interview/, answer:"Split prep into three buckets: DSA (daily practice, spaced repetition on weak topics), projects (be ready to explain any resume decision in depth), and behavioral (4-5 STAR stories covering conflict, failure, leadership, impact). Mock interviews matter more than solo practice past the basics." },
+  { match:/react/, answer:"Think of React as UI = f(state). Most bugs come from mutating state directly (always create new objects/arrays) or forgetting dependency arrays in useEffect. Once components and hooks feel natural, focus on data-fetching patterns and re-render performance rather than more syntax." },
+  { match:/project|portfolio/, answer:"Pick projects that solve a problem you've actually experienced — that authenticity shows in interviews. Aim for 2-3 polished projects over 6 shallow ones: one full-stack app, one that shows off a specific skill, one that's genuinely used by someone other than you." },
+];
+const FALLBACK_ANSWERS = [
+  "Good question — try breaking it into smaller pieces and tackle the first piece today. Momentum matters more than a perfect plan.",
+  "I'd start by identifying exactly what's blocking you right now, then search for that specific gap rather than re-learning the whole topic. Precision beats breadth when you're stuck.",
+  "That's worth 20 focused minutes right now rather than an hour later — pick one small, concrete next step and do it before this session ends."
+];
+function hashCode(str){ let h=0; for(let i=0;i<str.length;i++){ h=(h<<5)-h+str.charCodeAt(i); h|=0; } return h; }
+function localAskMentor(question){
+  const q = question.toLowerCase();
+  const topic = MENTOR_TOPICS.find(t=>t.match.test(q));
+  if(topic) return topic.answer;
+  return FALLBACK_ANSWERS[Math.abs(hashCode(question)) % FALLBACK_ANSWERS.length];
+}
+
+const TRACK_KEYWORDS = {
+  "AI/ML":["ai","ml","machine learning","deep learning","artificial intelligence","pytorch","tensorflow"],
+  "Frontend":["frontend","front-end","react","ui","css","html","javascript"],
+  "Backend":["backend","back-end","node","express","api","server"],
+  "Data Science":["data science","data analysis","pandas","statistics","analytics"],
+  "Cybersecurity":["cybersecurity","security","hacking","pentest"],
+  "DevOps":["devops","docker","kubernetes","ci/cd","infrastructure"],
+};
+function detectTrack(goal){
+  const g = goal.toLowerCase();
+  for(const [track,keywords] of Object.entries(TRACK_KEYWORDS)){
+    if(keywords.some(k=>g.includes(k))) return track;
+  }
+  return null;
+}
+function detectDoneCount(goal){
+  const g = goal.toLowerCase();
+  if(/beginner|no experience|just start|never (done|coded|learned)|new to/.test(g)) return 0;
+  if(/intermediate|already know|comfortable with|some experience/.test(g)) return 2;
+  if(/advanced|expert|experienced/.test(g)) return 3;
+  if(/know (basic|the basics)|familiar with/.test(g)) return 1;
+  return 0;
+}
+function localGenerateRoadmap(goal){
+  const track = detectTrack(goal) || activeTrack;
+  const template = defaultRoadmaps[track] || defaultRoadmaps["AI/ML"];
+  const doneCount = Math.min(detectDoneCount(goal), template.length-1);
+  const nodes = template.map((n,i)=>({
+    t:n.t, d:n.d,
+    status: i<doneCount ? "done" : i===doneCount ? "active" : "locked"
+  }));
+  return { track, nodes };
+}
+
+/* ---------------- AI Mentor ---------------- */
+const mentorMsgs = document.getElementById('mentorMsgs');
+const mentorInput = document.getElementById('mentorInput');
+const mentorSend = document.getElementById('mentorSend');
+
+function addMsg(text, who){
+  const m = document.createElement('div'); m.className='msg '+who;
+  m.textContent = text;
+  mentorMsgs.appendChild(m);
+  mentorMsgs.scrollTop = mentorMsgs.scrollHeight;
+  return m;
+}
+async function sendMentor(){
+  const q = mentorInput.value.trim();
+  if(!q) return;
+  addMsg(q,'user');
+  mentorInput.value='';
+  mentorSend.disabled = true;
+  const typingEl = document.createElement('div'); typingEl.className='msg ai';
+  typingEl.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  mentorMsgs.appendChild(typingEl); mentorMsgs.scrollTop = mentorMsgs.scrollHeight;
+  await new Promise(r=>setTimeout(r, 500)); // brief pause so the typing indicator feels real
+  typingEl.textContent = localAskMentor(q);
+  mentorSend.disabled = false;
+}
+mentorSend.addEventListener('click', sendMentor);
+mentorInput.addEventListener('keydown', e=>{ if(e.key==='Enter') sendMentor(); });
+
+/* ---------------- Forge Map / Roadmap ---------------- */
+const tracks = ["Frontend","Backend","AI/ML","Data Science","Cybersecurity","DevOps"];
+const trackPicker = document.getElementById('trackPicker');
+let activeTrack = "AI/ML";
+tracks.forEach(t=>{
+  const chip = document.createElement('div'); chip.className='track-chip'+(t===activeTrack?' active':'');
+  chip.textContent = t;
+  chip.addEventListener('click', ()=>{
+    activeTrack = t;
+    document.querySelectorAll('.track-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderForgeMap(defaultRoadmaps[t] || defaultRoadmaps["AI/ML"]);
+  });
+  trackPicker.appendChild(chip);
+});
+
+const defaultRoadmaps = {
+  "AI/ML":[
+    {t:"Python Foundations", d:"Syntax, data structures, OOP basics.", status:"done"},
+    {t:"Math for ML", d:"Linear algebra, probability, calculus.", status:"done"},
+    {t:"Classical ML", d:"Regression, trees, SVMs with scikit-learn.", status:"active"},
+    {t:"Deep Learning", d:"Neural nets, CNNs, RNNs with PyTorch.", status:"locked"},
+    {t:"LLMs & GenAI", d:"Transformers, fine-tuning, RAG pipelines.", status:"locked"},
+    {t:"MLOps & Deployment", d:"Model serving, monitoring, CI/CD for ML.", status:"locked"},
+  ],
+  "Frontend":[
+    {t:"HTML/CSS/JS Core", d:"Semantic markup, flexbox/grid, DOM.", status:"done"},
+    {t:"React Fundamentals", d:"Components, hooks, state management.", status:"done"},
+    {t:"Advanced React", d:"Performance, patterns, testing.", status:"active"},
+    {t:"TypeScript", d:"Type-safe React apps.", status:"locked"},
+    {t:"Design Systems", d:"Component libraries, accessibility.", status:"locked"},
+    {t:"Full-Stack Integration", d:"APIs, auth, deployment.", status:"locked"},
+  ],
+  "Backend":[
+    {t:"Node & Express", d:"REST APIs, middleware.", status:"done"},
+    {t:"Databases", d:"PostgreSQL, Prisma, indexing.", status:"active"},
+    {t:"Auth & Security", d:"JWT, OAuth, rate limiting.", status:"locked"},
+    {t:"Caching & Queues", d:"Redis, background jobs.", status:"locked"},
+    {t:"Microservices", d:"Service boundaries, messaging.", status:"locked"},
+    {t:"Scaling & DevOps", d:"Docker, CI/CD, monitoring.", status:"locked"},
+  ]
+};
+
+function renderForgeMap(nodes){
+  const map = document.getElementById('forgeMap');
+  map.innerHTML='';
+  const rowsPerLine = 3;
+  for(let i=0;i<nodes.length;i+=rowsPerLine){
+    const row = document.createElement('div'); row.className='forge-row';
+    nodes.slice(i,i+rowsPerLine).forEach((n,idx)=>{
+      const node = document.createElement('div');
+      node.className = 'forge-node '+(n.status||'locked');
+      node.innerHTML = `<div class="n-status"></div><div class="n-idx">STEP ${i+idx+1}</div><div class="n-title">${n.t}</div><div class="n-desc">${n.d}</div>`;
+      row.appendChild(node);
+    });
+    map.appendChild(row);
+  }
+}
+renderForgeMap(defaultRoadmaps[activeTrack]);
+
+/* AI Roadmap generator */
+const genBtn = document.getElementById('genRoadmapBtn');
+const roadmapStatus = document.getElementById('roadmapStatus');
+genBtn.addEventListener('click', async ()=>{
+  const goal = document.getElementById('roadmapGoal').value.trim();
+  if(!goal){ roadmapStatus.textContent = "Type a goal above first — e.g. current level + target role + timeframe."; return; }
+  genBtn.disabled = true;
+  roadmapStatus.textContent = "Matching your goal to a roadmap template…";
+  await new Promise(r=>setTimeout(r, 400));
+  const parsed = localGenerateRoadmap(goal);
+  renderForgeMap(parsed.nodes);
+  roadmapStatus.textContent = `Generated: "${parsed.track}" — tap any node for details, or pick a preset track above.`;
+  genBtn.disabled = false;
+});
+</script>
+</body>
+</html>
