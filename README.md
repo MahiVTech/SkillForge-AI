@@ -7,7 +7,7 @@ A learning & career operating system — personalized skill roadmaps, XP/streak 
 ```
 skillforge-ai/
 ├── demo/          # zero-install single-file HTML demo (open directly or deploy to GitHub Pages)
-├── backend/       # Node.js + Express + Prisma + SQLite/Postgres API, JWT auth, local rule-based "AI"
+├── backend/       # Node.js + Express + Prisma + Postgres API, JWT auth, local rule-based "AI"
 └── frontend/      # React 19 + Vite + TypeScript + Tailwind SPA that talks to the backend
 ```
 
@@ -22,12 +22,12 @@ Open `demo/index.html` directly in a browser, or enable GitHub Pages on the `mai
 ```bash
 cd backend
 npm install
-cp .env.example .env      # just needs a JWT_SECRET, nothing else
+cp .env.example .env      # add a free Postgres URL (see DEPLOY.md) + a JWT_SECRET
 npx prisma migrate dev --name init
 npm run dev                # runs on http://localhost:5000
 ```
 
-Uses SQLite out of the box (zero config). To use Postgres instead, set `DATABASE_URL` in `.env` to a Postgres connection string and change the `provider` in `prisma/schema.prisma` from `sqlite` to `postgresql`, then re-run the migrate command.
+Needs a Postgres connection string (a free one from [Neon](https://neon.tech) takes under 2 minutes — see `DEPLOY.md`). SQLite isn't used anymore since the backend is also deployable as a Vercel serverless function, which has no persistent disk.
 
 ### 2. Frontend
 
@@ -52,7 +52,7 @@ None of this calls out to the internet or costs anything to run. If you later wa
 
 **Real and working:**
 - JWT auth (register/login), password hashing
-- Postgres/SQLite schema via Prisma (users, tasks, roadmap nodes, coding stats, resume, achievements, XP/streak)
+- Postgres schema via Prisma (users, tasks, roadmap nodes, coding stats, resume, achievements, XP/streak)
 - Full CRUD REST API consumed by a real React frontend (not mock data)
 - XP/streak/level calculation logic
 - Roadmap generation, mentor chat, and resume scoring — all local, all free
@@ -79,8 +79,11 @@ VITE_API_URL="http://localhost:5000/api"
 
 ## Deploying
 
-- **Backend** → Railway or Render (Postgres add-on instead of SQLite in production)
-- **Frontend** → Vercel (set `VITE_API_URL` to your deployed backend URL)
+**Vercel (single project, recommended)** → see [`DEPLOY.md`](./DEPLOY.md) for full step-by-step instructions (Postgres setup + CLI deploy, no GitHub required). Short version: `vercel.json` at the repo root already wires the frontend (static build) and backend (serverless function) together on one domain — you just need a free Postgres connection string and three environment variables.
+
+**Other options:**
+- **Backend only** → Railway or Render also work well (Postgres add-on, persistent server, no code changes needed there since they support long-running Express apps directly)
+- **Frontend only** → Any static host (Vercel, Netlify, Cloudflare Pages) once `VITE_API_URL` points at wherever the backend lives
 - **Demo** → GitHub Pages, `/demo` folder, no build step needed
 
 ## License
