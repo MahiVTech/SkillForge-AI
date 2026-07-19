@@ -1,91 +1,313 @@
-# SkillForge AI
+# 🚀 SkillForge AI
 
-A learning & career operating system — personalized skill roadmaps, XP/streak gamification, coding-practice tracking, a resume builder with scoring, and a mentor chat.
+<div align="center">
 
-**No paid APIs, no API keys, no external services required.** Everything — roadmap generation, mentor answers, and resume scoring — runs on local, rule-based logic in the backend. It's not an LLM; it's keyword-matching and heuristics dressed up in the same UI an LLM-backed version would have. That's a deliberate trade-off so the whole thing runs for free, offline-friendly, with zero setup cost.
+<h1>SkillForge AI</h1>
 
+<p>
+<b>Your Personal Learning & Career Operating System</b>
+</p>
+
+<p>
+Plan your learning, track progress, build your resume, stay consistent, and grow your skills—all from one intelligent dashboard.
+</p>
+
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![NodeJS](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?style=for-the-badge&logo=postgresql)
+![JWT](https://img.shields.io/badge/Auth-JWT-orange?style=for-the-badge)
+![MIT](https://img.shields.io/badge/License-MIT-success?style=for-the-badge)
+
+</div>
+
+---
+
+# 📖 About
+
+SkillForge AI is a full-stack career and learning platform built for students and developers.
+
+Instead of using multiple websites for learning roadmaps, coding progress, resume building, and productivity, SkillForge AI combines everything into one modern dashboard.
+
+The project is lightweight, fast, and deployable without any paid AI services.
+
+---
+
+# ✨ Features
+
+## 📚 Smart Learning Roadmaps
+
+Generate structured learning paths for:
+
+- Frontend Development
+- Backend Development
+- AI & Machine Learning
+- Data Science
+- Cybersecurity
+- DevOps
+
+Features include:
+
+- Beginner → Advanced Roadmaps
+- Progress Tracking
+- Milestones
+- Learning Dashboard
+
+---
+
+## 🤖 AI Mentor
+
+A built-in mentor that helps with:
+
+- DSA
+- React
+- Node.js
+- Resume Guidance
+- Interview Preparation
+- System Design
+- Career Advice
+
+The mentor currently uses a lightweight rule-based engine which can later be replaced with any LLM (Gemini/OpenAI/Claude) without changing the frontend.
+
+---
+
+## 📄 Resume Builder
+
+Create resumes directly inside the application.
+
+Resume Analysis includes:
+
+- Resume Score
+- Missing Sections
+- Improvement Suggestions
+- Career Tips
+
+---
+
+## 💻 Coding Progress Tracker
+
+Track:
+
+- Problems Solved
+- Daily Progress
+- Coding Statistics
+- Difficulty Distribution
+
+---
+
+## 🏆 Gamification
+
+Stay motivated with:
+
+- XP System
+- Levels
+- Daily Streaks
+- Achievements
+- Goal Tracking
+
+---
+
+## 🔐 Authentication
+
+- User Registration
+- Secure Login
+- JWT Authentication
+- Password Hashing
+- Protected APIs
+
+---
+
+# 🛠 Tech Stack
+
+| Layer | Technology |
+|--------|------------|
+| Frontend | React 19 + Vite + TypeScript + Tailwind CSS |
+| Backend | Node.js + Express |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Authentication | JWT + bcrypt |
+| Deployment | Vercel |
+
+---
+
+# 📂 Project Structure
+
+```text
+SkillForge-AI
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── backend/
+│   ├── api/
+│   ├── prisma/
+│   ├── src/
+│   └── package.json
+│
+├── demo/
+│
+├── vercel.json
+│
+├── DEPLOY.md
+│
+└── README.md
 ```
-skillforge-ai/
-├── demo/          # zero-install single-file HTML demo (open directly or deploy to GitHub Pages)
-├── backend/       # Node.js + Express + Prisma + Postgres API, JWT auth, local rule-based "AI"
-└── frontend/      # React 19 + Vite + TypeScript + Tailwind SPA that talks to the backend
+
+---
+
+# ⚙ Local Setup
+
+## Clone Repository
+
+```bash
+git clone https://github.com/MahiVTech/SkillForge-AI.git
+cd SkillForge-AI
 ```
 
-## Quick start (fastest — just look at it)
+---
 
-Open `demo/index.html` directly in a browser, or enable GitHub Pages on the `main` branch with the `/demo` folder as the source. No install, no backend, no keys.
-
-## Full stack — running the real app locally
-
-### 1. Backend
+## Backend
 
 ```bash
 cd backend
+
 npm install
-cp .env.example .env      # add a free Postgres URL (see DEPLOY.md) + a JWT_SECRET
-npx prisma migrate dev --name init
-npm run dev                # runs on http://localhost:5000
+
+cp .env.example .env
+
+npm run dev
 ```
 
-Needs a Postgres connection string (a free one from [Neon](https://neon.tech) takes under 2 minutes — see `DEPLOY.md`). SQLite isn't used anymore since the backend is also deployable as a Vercel serverless function, which has no persistent disk.
+Backend runs on
 
-### 2. Frontend
+```
+http://localhost:5000
+```
+
+---
+
+## Frontend
 
 ```bash
 cd frontend
+
 npm install
-cp .env.example .env       # set VITE_API_URL=http://localhost:5000/api
-npm run dev                 # runs on http://localhost:5173
+
+cp .env.example .env
+
+npm run dev
 ```
 
-Register a user from the app's Sign up screen — dashboard, roadmap generator, mentor chat, and resume scoring all work immediately with no external accounts or billing.
+Frontend runs on
 
-## How the "AI" features actually work (no paid APIs)
-
-- **Roadmap Generator** (`backend/src/services/ai.service.js`) — scans your goal text for track keywords (frontend, backend, AI/ML, data science, cybersecurity, DevOps) and experience-level keywords (beginner/intermediate/advanced), then returns a curated 6-step template for that track with the right steps pre-marked done/active/locked.
-- **AI Mentor** — matches your question against a small set of common CS topics (DP, recursion, system design, resume, interviews, React, projects) and returns a written explanation for a match, or a rotating encouraging fallback if nothing matches.
-- **Resume Score** — a heuristic scorer: checks for a target role, 2+ projects, 5+ skills, a reasonably-sized summary, and at least one quantified metric (a number). Produces a 0-100 score and up to 3 specific, actionable tips.
-
-None of this calls out to the internet or costs anything to run. If you later want real LLM-backed answers instead of rule-based ones, the swap is contained entirely to `ai.service.js` — the three exported functions (`generateRoadmap`, `askMentor`, `reviewResume`) keep the same shape, so no controller or frontend code needs to change.
-
-## What's real vs. what's scoped for later
-
-**Real and working:**
-- JWT auth (register/login), password hashing
-- Postgres schema via Prisma (users, tasks, roadmap nodes, coding stats, resume, achievements, XP/streak)
-- Full CRUD REST API consumed by a real React frontend (not mock data)
-- XP/streak/level calculation logic
-- Roadmap generation, mentor chat, and resume scoring — all local, all free
-
-**Deliberately out of scope for this initial build** (flagged rather than faked):
-- Real-time features (Socket.IO for live coding battles / presence) — schema/routes are structured so this can be added without rework
-- OAuth/Clerk social login — email/password JWT auth ships first
-- Actual LeetCode/Codeforces/GitHub API scraping — coding stats are fields you update yourself via the API, since those platforms don't offer stable public scraping APIs
-
-## Environment variables
-
-**backend/.env**
 ```
-DATABASE_URL="file:./dev.db"
-JWT_SECRET="replace-with-a-long-random-string"
+http://localhost:5173
+```
+
+---
+
+# 🌍 Environment Variables
+
+Backend
+
+```env
+DATABASE_URL=<YOUR_POSTGRES_DATABASE_URL>
+
+JWT_SECRET=<YOUR_SECRET>
+
 PORT=5000
-CORS_ORIGIN="http://localhost:5173"
+
+CORS_ORIGIN=http://localhost:5173
 ```
 
-**frontend/.env**
+Frontend
+
+```env
+VITE_API_URL=http://localhost:5000/api
 ```
-VITE_API_URL="http://localhost:5000/api"
+
+---
+
+# 🚀 Deployment
+
+The project is configured for **Vercel** deployment.
+
+Deployment includes:
+
+- Frontend
+- Backend Serverless Functions
+- PostgreSQL Database
+- Environment Variables
+
+For detailed deployment instructions:
+
+```
+DEPLOY.md
 ```
 
-## Deploying
+---
 
-**Vercel (single project, recommended)** → see [`DEPLOY.md`](./DEPLOY.md) for full step-by-step instructions (Postgres setup + CLI deploy, no GitHub required). Short version: `vercel.json` at the repo root already wires the frontend (static build) and backend (serverless function) together on one domain — you just need a free Postgres connection string and three environment variables.
+# 📸 Screenshots
 
-**Other options:**
-- **Backend only** → Railway or Render also work well (Postgres add-on, persistent server, no code changes needed there since they support long-running Express apps directly)
-- **Frontend only** → Any static host (Vercel, Netlify, Cloudflare Pages) once `VITE_API_URL` points at wherever the backend lives
-- **Demo** → GitHub Pages, `/demo` folder, no build step needed
+<img width="1846" height="839" alt="Screenshot 2026-07-18 002528" src="https://github.com/user-attachments/assets/1cb30b76-60be-4baf-8ecd-b1cddb97c50e" />
 
-## License
+<img width="1849" height="852" alt="Screenshot 2026-07-18 002035" src="https://github.com/user-attachments/assets/54ea54d8-498d-4f6c-a516-8b20d47a6ad3" />
 
-MIT — do whatever you want with it.
+
+<img width="1847" height="857" alt="Screenshot 2026-07-18 001933" src="https://github.com/user-attachments/assets/413eeba9-afba-4396-83af-5e72f6d8dbd8" />
+
+<img width="1849" height="843" alt="Screenshot 2026-07-18 001910" src="https://github.com/user-attachments/assets/7963e68d-b1ae-4d49-bfee-be05644f899c" />
+
+<img width="1847" height="848" alt="Screenshot 2026-07-18 001818" src="https://github.com/user-attachments/assets/e3197ec0-0775-4733-ad75-d26ff4673d4f" />
+
+
+---
+
+# 🔮 Future Improvements
+
+- Google Login
+- GitHub Login
+- Gemini Integration
+- OpenAI Integration
+- Claude Integration
+- LeetCode Sync
+- GitHub Activity Sync
+- Portfolio Generator
+- Mobile Application
+- Team Collaboration
+
+---
+
+# 🤝 Contributing
+
+Contributions are welcome.
+
+1. Fork the repository
+
+2. Create a new branch
+
+3. Commit changes
+
+4. Push the branch
+
+5. Create a Pull Request
+
+---
+
+# 📜 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+<div align="center">
+
+### ⭐ Star the repository if you found it useful.
+
+Made with ❤️ by **Mahi Varshney**
+
+</div>
